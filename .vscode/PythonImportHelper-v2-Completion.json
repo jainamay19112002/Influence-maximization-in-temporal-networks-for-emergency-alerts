@@ -1,0 +1,286 @@
+[
+    {
+        "label": "pandas",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "pandas",
+        "description": "pandas",
+        "detail": "pandas",
+        "documentation": {}
+    },
+    {
+        "label": "networkx",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "networkx",
+        "description": "networkx",
+        "detail": "networkx",
+        "documentation": {}
+    },
+    {
+        "label": "matplotlib.pyplot",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "matplotlib.pyplot",
+        "description": "matplotlib.pyplot",
+        "detail": "matplotlib.pyplot",
+        "documentation": {}
+    },
+    {
+        "label": "random,",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "random.",
+        "description": "random.",
+        "detail": "random.",
+        "documentation": {}
+    },
+    {
+        "label": "tqdm",
+        "importPath": "tqdm",
+        "description": "tqdm",
+        "isExtraImport": true,
+        "detail": "tqdm",
+        "documentation": {}
+    },
+    {
+        "label": "tqdm",
+        "importPath": "tqdm",
+        "description": "tqdm",
+        "isExtraImport": true,
+        "detail": "tqdm",
+        "documentation": {}
+    },
+    {
+        "label": "tqdm",
+        "importPath": "tqdm",
+        "description": "tqdm",
+        "isExtraImport": true,
+        "detail": "tqdm",
+        "documentation": {}
+    },
+    {
+        "label": "numpy",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "numpy",
+        "description": "numpy",
+        "detail": "numpy",
+        "documentation": {}
+    },
+    {
+        "label": "argparse",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "argparse",
+        "description": "argparse",
+        "detail": "argparse",
+        "documentation": {}
+    },
+    {
+        "label": "random",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "random",
+        "description": "random",
+        "detail": "random",
+        "documentation": {}
+    },
+    {
+        "label": "math",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "math",
+        "description": "math",
+        "detail": "math",
+        "documentation": {}
+    },
+    {
+        "label": "defaultdict",
+        "importPath": "collections",
+        "description": "collections",
+        "isExtraImport": true,
+        "detail": "collections",
+        "documentation": {}
+    },
+    {
+        "label": "load_edgelist",
+        "kind": 2,
+        "importPath": "compare_diffusion",
+        "description": "compare_diffusion",
+        "peekOfCode": "def load_edgelist(path):\n    df = pd.read_csv(path)\n    assert {'u', 'v', 't'}.issubset(df.columns), \"CSV must have columns u,v,t\"\n    return df\ndef build_snapshots(df, window_size):\n    \"\"\"Split the temporal edge list into time-windowed snapshots\"\"\"\n    tmin, tmax = df['t'].min(), df['t'].max()\n    n_windows = int(math.ceil((tmax - tmin + 1) / window_size))\n    snapshots = []\n    for w in range(n_windows):",
+        "detail": "compare_diffusion",
+        "documentation": {}
+    },
+    {
+        "label": "build_snapshots",
+        "kind": 2,
+        "importPath": "compare_diffusion",
+        "description": "compare_diffusion",
+        "peekOfCode": "def build_snapshots(df, window_size):\n    \"\"\"Split the temporal edge list into time-windowed snapshots\"\"\"\n    tmin, tmax = df['t'].min(), df['t'].max()\n    n_windows = int(math.ceil((tmax - tmin + 1) / window_size))\n    snapshots = []\n    for w in range(n_windows):\n        start, end = tmin + w * window_size, tmin + (w + 1) * window_size\n        slice_df = df[(df['t'] >= start) & (df['t'] < end)]\n        G = nx.DiGraph()\n        G.add_edges_from(zip(slice_df['u'], slice_df['v']))",
+        "detail": "compare_diffusion",
+        "documentation": {}
+    },
+    {
+        "label": "simulate_temporal_ic",
+        "kind": 2,
+        "importPath": "compare_diffusion",
+        "description": "compare_diffusion",
+        "peekOfCode": "def simulate_temporal_ic(snapshots, seeds, p=0.1):\n    \"\"\"Simulate diffusion over time and return list of infection counts per time window\"\"\"\n    infected = set(seeds)\n    timeline = [len(infected)]\n    for G in snapshots:\n        newly = set()\n        for u in infected:\n            if u not in G: \n                continue\n            for v in G.successors(u):",
+        "detail": "compare_diffusion",
+        "documentation": {}
+    },
+    {
+        "label": "avg_spread",
+        "kind": 2,
+        "importPath": "compare_diffusion",
+        "description": "compare_diffusion",
+        "peekOfCode": "def avg_spread(snapshots, seedset, p=0.1, sims=20):\n    \"\"\"Monte Carlo average of final infection size for a given seedset\"\"\"\n    results = []\n    for _ in range(sims):\n        final_infected = simulate_temporal_ic(snapshots, seedset, p)[-1]\n        results.append(final_infected)\n    return np.mean(results)\ndef greedy_selection(snapshots, k=5, p=0.1, sims=20):\n    \"\"\"Greedy seed selection algorithm\"\"\"\n    nodes = set()",
+        "detail": "compare_diffusion",
+        "documentation": {}
+    },
+    {
+        "label": "greedy_selection",
+        "kind": 2,
+        "importPath": "compare_diffusion",
+        "description": "compare_diffusion",
+        "peekOfCode": "def greedy_selection(snapshots, k=5, p=0.1, sims=20):\n    \"\"\"Greedy seed selection algorithm\"\"\"\n    nodes = set()\n    for G in snapshots:\n        nodes.update(G.nodes())\n    nodes = list(nodes)\n    selected = []\n    for _ in range(k):\n        best, best_gain = None, -1\n        base = avg_spread(snapshots, selected, p, sims) if selected else 0",
+        "detail": "compare_diffusion",
+        "documentation": {}
+    },
+    {
+        "label": "main",
+        "kind": 2,
+        "importPath": "compare_diffusion",
+        "description": "compare_diffusion",
+        "peekOfCode": "def main():\n    FILE = \"highschool_contacts.csv\"   # preprocessed dataset\n    WINDOW = 400                       # seconds per snapshot\n    P = 0.1                            # infection probability\n    K = 5                              # number of seeds\n    print(\"📂 Loading dataset...\")\n    df = load_edgelist(FILE)\n    snapshots = build_snapshots(df, WINDOW)\n    print(f\"🕒 Created {len(snapshots)} snapshots\")\n    # Collect all unique nodes",
+        "detail": "compare_diffusion",
+        "documentation": {}
+    },
+    {
+        "label": "df",
+        "kind": 5,
+        "importPath": "preprocess_contacts",
+        "description": "preprocess_contacts",
+        "peekOfCode": "df = pd.read_csv(\"High-School_data_2013.txt\", sep=\" \", header=None)\n# Keep only timestamp + node i + node j\ndf = df.iloc[:, :3]\ndf.columns = [\"t\", \"u\", \"v\"]\n# Sort by time for temporal ordering\ndf = df.sort_values(\"t\").reset_index(drop=True)\n# Save to CSV for easy reading later\ndf.to_csv(\"highschool_contacts.csv\", index=False)\nprint(\"✅ Saved cleaned dataset as 'highschool_contacts.csv'\")\nprint(df.head())",
+        "detail": "preprocess_contacts",
+        "documentation": {}
+    },
+    {
+        "label": "df",
+        "kind": 5,
+        "importPath": "preprocess_contacts",
+        "description": "preprocess_contacts",
+        "peekOfCode": "df = df.iloc[:, :3]\ndf.columns = [\"t\", \"u\", \"v\"]\n# Sort by time for temporal ordering\ndf = df.sort_values(\"t\").reset_index(drop=True)\n# Save to CSV for easy reading later\ndf.to_csv(\"highschool_contacts.csv\", index=False)\nprint(\"✅ Saved cleaned dataset as 'highschool_contacts.csv'\")\nprint(df.head())",
+        "detail": "preprocess_contacts",
+        "documentation": {}
+    },
+    {
+        "label": "df.columns",
+        "kind": 5,
+        "importPath": "preprocess_contacts",
+        "description": "preprocess_contacts",
+        "peekOfCode": "df.columns = [\"t\", \"u\", \"v\"]\n# Sort by time for temporal ordering\ndf = df.sort_values(\"t\").reset_index(drop=True)\n# Save to CSV for easy reading later\ndf.to_csv(\"highschool_contacts.csv\", index=False)\nprint(\"✅ Saved cleaned dataset as 'highschool_contacts.csv'\")\nprint(df.head())",
+        "detail": "preprocess_contacts",
+        "documentation": {}
+    },
+    {
+        "label": "df",
+        "kind": 5,
+        "importPath": "preprocess_contacts",
+        "description": "preprocess_contacts",
+        "peekOfCode": "df = df.sort_values(\"t\").reset_index(drop=True)\n# Save to CSV for easy reading later\ndf.to_csv(\"highschool_contacts.csv\", index=False)\nprint(\"✅ Saved cleaned dataset as 'highschool_contacts.csv'\")\nprint(df.head())",
+        "detail": "preprocess_contacts",
+        "documentation": {}
+    },
+    {
+        "label": "load_edgelist",
+        "kind": 2,
+        "importPath": "temporal_im",
+        "description": "temporal_im",
+        "peekOfCode": "def load_edgelist(path, u_col='u', v_col='v', t_col='t'):\n    df = pd.read_csv(path)\n    assert {u_col, v_col, t_col}.issubset(df.columns), \"CSV must have columns u,v,t\"\n    df = df[[u_col, v_col, t_col]].dropna()\n    df[t_col] = pd.to_numeric(df[t_col])\n    return df\ndef build_snapshots(df, window_size):\n    tmin = df['t'].min()\n    tmax = df['t'].max()\n    n_windows = int(math.ceil((tmax - tmin + 1) / window_size))",
+        "detail": "temporal_im",
+        "documentation": {}
+    },
+    {
+        "label": "build_snapshots",
+        "kind": 2,
+        "importPath": "temporal_im",
+        "description": "temporal_im",
+        "peekOfCode": "def build_snapshots(df, window_size):\n    tmin = df['t'].min()\n    tmax = df['t'].max()\n    n_windows = int(math.ceil((tmax - tmin + 1) / window_size))\n    snapshots = []\n    for w in range(n_windows):\n        start = tmin + w * window_size\n        end = start + window_size\n        slice_df = df[(df['t'] >= start) & (df['t'] < end)]\n        G = nx.DiGraph()",
+        "detail": "temporal_im",
+        "documentation": {}
+    },
+    {
+        "label": "simulate_temporal_ic",
+        "kind": 2,
+        "importPath": "temporal_im",
+        "description": "temporal_im",
+        "peekOfCode": "def simulate_temporal_ic(snapshots, seeds, p=0.1):\n    infected = set(seeds)\n    infection_time = {n: 0 for n in seeds}\n    for window_idx, (start, end, G) in enumerate(snapshots, start=1):\n        newly_infected = set()\n        for u in infected:\n            if u not in G:\n                continue\n            for v in G.successors(u):\n                if v not in infected and v not in newly_infected:",
+        "detail": "temporal_im",
+        "documentation": {}
+    },
+    {
+        "label": "avg_spread",
+        "kind": 2,
+        "importPath": "temporal_im",
+        "description": "temporal_im",
+        "peekOfCode": "def avg_spread(snapshots, seedset, p=0.1, sims=50):\n    results = []\n    for _ in range(sims):\n        infected, _ = simulate_temporal_ic(snapshots, seedset, p=p)\n        results.append(len(infected))\n    return np.mean(results)\ndef greedy_selection(snapshots, k=5, p=0.1, sims=50):\n    nodes = set()\n    for _, _, G in snapshots:\n        nodes.update(G.nodes())",
+        "detail": "temporal_im",
+        "documentation": {}
+    },
+    {
+        "label": "greedy_selection",
+        "kind": 2,
+        "importPath": "temporal_im",
+        "description": "temporal_im",
+        "peekOfCode": "def greedy_selection(snapshots, k=5, p=0.1, sims=50):\n    nodes = set()\n    for _, _, G in snapshots:\n        nodes.update(G.nodes())\n    nodes = list(nodes)\n    selected = []\n    for _ in range(k):\n        best_node, best_gain = None, -1\n        baseline = avg_spread(snapshots, selected, p=p, sims=sims) if selected else 0\n        for v in tqdm(nodes, desc=\"Selecting seed\"):",
+        "detail": "temporal_im",
+        "documentation": {}
+    },
+    {
+        "label": "main",
+        "kind": 2,
+        "importPath": "temporal_im",
+        "description": "temporal_im",
+        "peekOfCode": "def main():\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\"--edgelist\", required=True, help=\"Path to CSV file\")\n    parser.add_argument(\"--k\", type=int, default=5, help=\"Number of seeds\")\n    parser.add_argument(\"--window\", type=float, default=400, help=\"Time window size\")\n    parser.add_argument(\"--p\", type=float, default=0.1, help=\"Infection probability\")\n    parser.add_argument(\"--sims\", type=int, default=50, help=\"Monte Carlo simulations\")\n    args = parser.parse_args()\n    df = load_edgelist(args.edgelist)\n    print(f\"✅ Loaded dataset with {len(df)} temporal edges\")",
+        "detail": "temporal_im",
+        "documentation": {}
+    },
+    {
+        "label": "load_edgelist",
+        "kind": 2,
+        "importPath": "visualize_diffusion",
+        "description": "visualize_diffusion",
+        "peekOfCode": "def load_edgelist(path):\n    df = pd.read_csv(path)\n    assert {'u', 'v', 't'}.issubset(df.columns), \"CSV must have columns u,v,t\"\n    return df\ndef build_snapshots(df, window_size):\n    tmin, tmax = df['t'].min(), df['t'].max()\n    n_windows = int(math.ceil((tmax - tmin + 1) / window_size))\n    snapshots = []\n    for w in range(n_windows):\n        start = tmin + w * window_size",
+        "detail": "visualize_diffusion",
+        "documentation": {}
+    },
+    {
+        "label": "build_snapshots",
+        "kind": 2,
+        "importPath": "visualize_diffusion",
+        "description": "visualize_diffusion",
+        "peekOfCode": "def build_snapshots(df, window_size):\n    tmin, tmax = df['t'].min(), df['t'].max()\n    n_windows = int(math.ceil((tmax - tmin + 1) / window_size))\n    snapshots = []\n    for w in range(n_windows):\n        start = tmin + w * window_size\n        end = start + window_size\n        slice_df = df[(df['t'] >= start) & (df['t'] < end)]\n        G = nx.DiGraph()\n        G.add_edges_from(zip(slice_df['u'], slice_df['v']))",
+        "detail": "visualize_diffusion",
+        "documentation": {}
+    },
+    {
+        "label": "simulate_temporal_ic",
+        "kind": 2,
+        "importPath": "visualize_diffusion",
+        "description": "visualize_diffusion",
+        "peekOfCode": "def simulate_temporal_ic(snapshots, seeds, p=0.1):\n    infected = set(seeds)\n    timeline = [len(infected)]  # record infection count per window\n    for G in snapshots:\n        newly_infected = set()\n        for u in infected:\n            if u not in G:\n                continue\n            for v in G.successors(u):\n                if v not in infected and random.random() < p:",
+        "detail": "visualize_diffusion",
+        "documentation": {}
+    },
+    {
+        "label": "main",
+        "kind": 2,
+        "importPath": "visualize_diffusion",
+        "description": "visualize_diffusion",
+        "peekOfCode": "def main():\n    # Parameters\n    FILE = \"highschool_contacts.csv\"\n    WINDOW_SIZE = 400      # seconds per snapshot\n    P = 0.1                # infection probability\n    K = 5                  # number of seed nodes\n    # Load data\n    print(\"Loading dataset...\")\n    df = load_edgelist(FILE)\n    snapshots = build_snapshots(df, WINDOW_SIZE)",
+        "detail": "visualize_diffusion",
+        "documentation": {}
+    }
+]
